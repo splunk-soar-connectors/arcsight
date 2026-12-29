@@ -20,7 +20,6 @@ from phantom.base_connector import BaseConnector
 # THIS Connector imports
 from arcsight_consts import *
 
-
 _container_common = {}
 _artifact_common = {}
 
