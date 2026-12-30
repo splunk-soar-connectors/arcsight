@@ -18,7 +18,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # THIS Connector imports
-from arcsight_consts import *
+import arcsight_consts as consts
 
 _container_common = {}
 _artifact_common = {}
@@ -55,7 +55,7 @@ def _to_mac(input_mac):
 
     input_mac = int(input_mac)
 
-    if input_mac == ARCSIGHT_64VAL_NOT_FILLED:
+    if input_mac == consts.ARCSIGHT_64VAL_NOT_FILLED:
         return ""
 
     hex_str = f"{input_mac:x}"
@@ -72,7 +72,7 @@ def _to_ip(input_ip):
 
     input_ip = int(input_ip)
 
-    if input_ip == ARCSIGHT_64VAL_NOT_FILLED:
+    if input_ip == consts.ARCSIGHT_64VAL_NOT_FILLED:
         return ""
 
     return socket.inet_ntoa(struct.pack("!L", input_ip))
@@ -85,7 +85,7 @@ def _to_port(port):
 
     port = int(port)
 
-    if port == ARCSIGHT_32VAL_NOT_FILLED:
+    if port == consts.ARCSIGHT_32VAL_NOT_FILLED:
         return ""
 
     return port
@@ -173,7 +173,7 @@ class ArcsightConnector(BaseConnector):
         # Base URL
         config = self.get_config()
 
-        self._base_url = config[ARCSIGHT_JSON_BASE_URL].rstrip("/")
+        self._base_url = config[consts.ARCSIGHT_JSON_BASE_URL].rstrip("/")
 
         return phantom.APP_SUCCESS
 
@@ -184,8 +184,8 @@ class ArcsightConnector(BaseConnector):
         :param e: Exception object
         :return: error message
         """
-        error_code = ERR_CODE_MSG
-        error_msg = ERR_MSG_UNAVAILABLE
+        error_code = consts.ERR_CODE_MSG
+        error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
             if hasattr(e, "args"):
@@ -193,19 +193,19 @@ class ArcsightConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = ERR_CODE_MSG
+                    error_code = consts.ERR_CODE_MSG
                     error_msg = e.args[0]
         except:
             pass
 
         try:
-            if error_code in ERR_CODE_MSG:
+            if error_code in consts.ERR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except:
-            self.debug_print(PARSE_ERR_MSG)
-            error_text = PARSE_ERR_MSG
+            self.debug_print(consts.PARSE_ERR_MSG)
+            error_text = consts.PARSE_ERR_MSG
 
         return error_text
 
@@ -255,13 +255,13 @@ class ArcsightConnector(BaseConnector):
 
         request_data = {
             "log.login": {
-                "log.login": config[ARCSIGHT_JSON_USERNAME],
-                "log.password": config[ARCSIGHT_JSON_PASSWORD],
+                "log.login": config[consts.ARCSIGHT_JSON_USERNAME],
+                "log.password": config[consts.ARCSIGHT_JSON_PASSWORD],
             }
         }
 
         ret_val, resp = self._make_rest_call(
-            ACRSIGHT_LOGIN_ENDPOINT, action_result, json=request_data, method="post"
+            consts.ACRSIGHT_LOGIN_ENDPOINT, action_result, json=request_data, method="post"
         )
 
         if phantom.is_fail(ret_val):
@@ -284,7 +284,7 @@ class ArcsightConnector(BaseConnector):
 
     def _get_version(self, action_result):
 
-        endpoint = f"{ARCSIGHT_CASESERVICE_ENDPOINT}/getESMVersion"
+        endpoint = f"{consts.ARCSIGHT_CASESERVICE_ENDPOINT}/getESMVersion"
 
         params = {"authToken": self._auth_token}
 
@@ -307,7 +307,7 @@ class ArcsightConnector(BaseConnector):
 
         if not request_func:
             action_result.set_status(
-                phantom.APP_ERROR, ARCSIGHT_ERR_API_UNSUPPORTED_METHOD, method=method
+                phantom.APP_ERROR, consts.ARCSIGHT_ERR_API_UNSUPPORTED_METHOD, method=method
             )
 
         url = f"{self._base_url}{endpoint}"
@@ -337,7 +337,7 @@ class ArcsightConnector(BaseConnector):
             error_msg = self._get_error_message_from_exception(e)
             self.debug_print(f"REST call Failed: {error_msg}")
             return action_result.set_status(
-                phantom.APP_ERROR, f"{ARCSIGHT_ERR_SERVER_CONNECTION}. {error_msg}"
+                phantom.APP_ERROR, f"{consts.ARCSIGHT_ERR_SERVER_CONNECTION}. {error_msg}"
             ), None
 
         if (response.status_code != requests.codes.ok) or (
@@ -356,9 +356,9 @@ class ArcsightConnector(BaseConnector):
         except Exception as e:
             error_msg = self._get_error_message_from_exception(e)
             self.debug_print(f"Unable to parse response dict. {error_msg}")
-            self.save_progress(ARCSIGHT_ERR_UNABLE_TO_PARSE_REPLY)
+            self.save_progress(consts.ARCSIGHT_ERR_UNABLE_TO_PARSE_REPLY)
             return action_result.set_status(
-                phantom.APP_ERROR, ARCSIGHT_ERR_UNABLE_TO_PARSE_REPLY
+                phantom.APP_ERROR, consts.ARCSIGHT_ERR_UNABLE_TO_PARSE_REPLY
             ), None
 
         return phantom.APP_SUCCESS, response_dict
@@ -380,7 +380,7 @@ class ArcsightConnector(BaseConnector):
 
     def _get_events_details(self, event_ids, action_result):
 
-        endpoint = f"{ARCSIGHT_SECURITYEVENTSERVICE_ENDPOINT}/getSecurityEvents"
+        endpoint = f"{consts.ARCSIGHT_SECURITYEVENTSERVICE_ENDPOINT}/getSecurityEvents"
 
         # params = {'authToken': self._auth_token, 'ids': event_id, 'startMillis': '-1', 'endMillis': '-1'}
         request_data = {
@@ -417,7 +417,7 @@ class ArcsightConnector(BaseConnector):
 
     def _get_case_details(self, case_id, action_result):
 
-        endpoint = f"{ARCSIGHT_CASESERVICE_ENDPOINT}/getResourceById"
+        endpoint = f"{consts.ARCSIGHT_CASESERVICE_ENDPOINT}/getResourceById"
 
         params = {"authToken": self._auth_token, "resourceId": case_id}
 
@@ -437,7 +437,7 @@ class ArcsightConnector(BaseConnector):
 
     def _get_all_case_ids(self, param, action_result):
 
-        endpoint = f"{ARCSIGHT_CASESERVICE_ENDPOINT}/findAllIds"
+        endpoint = f"{consts.ARCSIGHT_CASESERVICE_ENDPOINT}/findAllIds"
 
         params = {"authToken": self._auth_token}
 
@@ -538,9 +538,11 @@ class ArcsightConnector(BaseConnector):
     def _parse_results(self, results, param):
 
         container_count = param.get(
-            phantom.APP_JSON_CONTAINER_COUNT, ARCSIGHT_DEFAULT_CONTAINER_COUNT
+            phantom.APP_JSON_CONTAINER_COUNT, consts.ARCSIGHT_DEFAULT_CONTAINER_COUNT
         )
-        artifact_count = param.get(phantom.APP_JSON_ARTIFACT_COUNT, ARCSIGHT_DEFAULT_ARTIFACT_COUNT)
+        artifact_count = param.get(
+            phantom.APP_JSON_ARTIFACT_COUNT, consts.ARCSIGHT_DEFAULT_ARTIFACT_COUNT
+        )
 
         results = results[:container_count]
 
@@ -662,7 +664,7 @@ class ArcsightConnector(BaseConnector):
 
     def _get_group_details(self, group_uri, action_result):
 
-        endpoint = f"{ARCSIGHT_GROUPSERVICE_ENDPOINT}/getGroupByURI"
+        endpoint = f"{consts.ARCSIGHT_GROUPSERVICE_ENDPOINT}/getGroupByURI"
 
         request_data = {
             "gro.getGroupByURI": {"gro.authToken": self._auth_token, "gro.uri": group_uri}
@@ -685,7 +687,7 @@ class ArcsightConnector(BaseConnector):
     def _get_child_id_by_name(self, parent_group_id, case_name, action_result):
 
         # Child not present, let's insert it
-        endpoint = f"{ARCSIGHT_GROUPSERVICE_ENDPOINT}/getChildIDByChildNameOrAlias"
+        endpoint = f"{consts.ARCSIGHT_GROUPSERVICE_ENDPOINT}/getChildIDByChildNameOrAlias"
 
         request_data = {
             "gro.getChildIDByChildNameOrAlias": {
@@ -717,17 +719,19 @@ class ArcsightConnector(BaseConnector):
         ret_val = self._login(action_result)
 
         if phantom.is_fail(ret_val):
-            self.save_progress(ARCSIGHT_ERR_UNABLE_TO_LOGIN)
+            self.save_progress(consts.ARCSIGHT_ERR_UNABLE_TO_LOGIN)
             return action_result.get_status()
 
-        parent_group = param.get(ARCSIGHT_JSON_PARENT_GROUP, ARCSIGHT_DEFAULT_PARENT_GROUP)
+        parent_group = param.get(
+            consts.ARCSIGHT_JSON_PARENT_GROUP, consts.ARCSIGHT_DEFAULT_PARENT_GROUP
+        )
 
         if not parent_group.startswith("/"):
             parent_group = f"/{parent_group}"
 
         parent_group = parent_group.rstrip("/")
 
-        case_name = param[ARCSIGHT_JSON_CASE_NAME]
+        case_name = param[consts.ARCSIGHT_JSON_CASE_NAME]
 
         # First get the id of the group
         ret_val, group_details = self._get_group_details(parent_group, action_result)
@@ -759,7 +763,7 @@ class ArcsightConnector(BaseConnector):
             summary["case_created"] = False
             ret_val, case_details = self._get_case_details(case_id, action_result)
             if phantom.is_fail(ret_val):
-                action_result.append_to_message(ARCSIGHT_ERR_UNABLE_TO_GET_CASE_INFO)
+                action_result.append_to_message(consts.ARCSIGHT_ERR_UNABLE_TO_GET_CASE_INFO)
                 return action_result.get_status()
             case_id = case_details.get("resourceid")
 
@@ -770,7 +774,7 @@ class ArcsightConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS, "Case already existed")
 
         # Child not present, let's insert it
-        endpoint = f"{ARCSIGHT_CASESERVICE_ENDPOINT}/insertResource"
+        endpoint = f"{consts.ARCSIGHT_CASESERVICE_ENDPOINT}/insertResource"
 
         request_data = {
             "cas.insertResource": {
@@ -811,11 +815,11 @@ class ArcsightConnector(BaseConnector):
         ret_val = self._login(action_result)
 
         if phantom.is_fail(ret_val):
-            self.save_progress(ARCSIGHT_ERR_UNABLE_TO_LOGIN)
+            self.save_progress(consts.ARCSIGHT_ERR_UNABLE_TO_LOGIN)
             return action_result.get_status()
 
         # Validate the fields param json
-        update_fields = param[ARCSIGHT_JSON_UPDATE_FIELDS]
+        update_fields = param[consts.ARCSIGHT_JSON_UPDATE_FIELDS]
 
         # try to load it up
         try:
@@ -827,11 +831,11 @@ class ArcsightConnector(BaseConnector):
             )
 
         # Get the case info
-        case_id = param[ARCSIGHT_JSON_CASE_ID]
+        case_id = param[consts.ARCSIGHT_JSON_CASE_ID]
         ret_val, case_details = self._get_case_details(case_id, action_result)
 
         if phantom.is_fail(ret_val):
-            action_result.append_to_message(ARCSIGHT_ERR_UNABLE_TO_GET_CASE_INFO)
+            action_result.append_to_message(consts.ARCSIGHT_ERR_UNABLE_TO_GET_CASE_INFO)
             return action_result.get_status()
 
         # update the dictionary that we got with the one that was inputted
@@ -841,7 +845,7 @@ class ArcsightConnector(BaseConnector):
             "cas.update": {"cas.authToken": self._auth_token, "cas.resource": case_details}
         }
 
-        endpoint = f"{ARCSIGHT_CASESERVICE_ENDPOINT}/update"
+        endpoint = f"{consts.ARCSIGHT_CASESERVICE_ENDPOINT}/update"
 
         ret_val, resp = self._make_rest_call(
             endpoint, action_result, json=request_data, method="post"
@@ -868,15 +872,15 @@ class ArcsightConnector(BaseConnector):
         ret_val = self._login(action_result)
 
         if phantom.is_fail(ret_val):
-            self.save_progress(ARCSIGHT_ERR_UNABLE_TO_LOGIN)
+            self.save_progress(consts.ARCSIGHT_ERR_UNABLE_TO_LOGIN)
             return action_result.get_status()
 
         # Get the case info
-        case_id = param[ARCSIGHT_JSON_CASE_ID]
+        case_id = param[consts.ARCSIGHT_JSON_CASE_ID]
         ret_val, case_details = self._get_case_details(case_id, action_result)
 
         if phantom.is_fail(ret_val):
-            action_result.append_to_message(ARCSIGHT_ERR_UNABLE_TO_GET_CASE_INFO)
+            action_result.append_to_message(consts.ARCSIGHT_ERR_UNABLE_TO_GET_CASE_INFO)
             return action_result.get_status()
 
         action_result.add_data(case_details)
@@ -892,17 +896,17 @@ class ArcsightConnector(BaseConnector):
         ret_val = self._login(action_result)
 
         if phantom.is_fail(ret_val):
-            self.save_progress(ARCSIGHT_ERR_UNABLE_TO_LOGIN)
+            self.save_progress(consts.ARCSIGHT_ERR_UNABLE_TO_LOGIN)
             return action_result.get_status()
 
-        query_string = param[ARCSIGHT_JSON_QUERY]
+        query_string = param[consts.ARCSIGHT_JSON_QUERY]
 
-        query_type = param.get(ARCSIGHT_JSON_TYPE, "all").lower()
+        query_type = param.get(consts.ARCSIGHT_JSON_TYPE, "all").lower()
 
         if query_type != "all":
             query_string = f"type:{query_type} and {query_string}"
 
-        result_range = param.get(ARCSIGHT_JSON_RANGE, "0-10")
+        result_range = param.get(consts.ARCSIGHT_JSON_RANGE, "0-10")
 
         ret_val = _validate_range(result_range, action_result)
 
@@ -920,7 +924,7 @@ class ArcsightConnector(BaseConnector):
             }
         }
 
-        endpoint = f"{ARCSIGHT_MANAGERSEARCHSERVICE_ENDPOINT}/search"
+        endpoint = f"{consts.ARCSIGHT_MANAGERSEARCHSERVICE_ENDPOINT}/search"
 
         ret_val, resp = self._make_rest_call(
             endpoint, action_result, json=request_data, method="post"
@@ -961,13 +965,13 @@ class ArcsightConnector(BaseConnector):
 
         if action == phantom.ACTION_ID_TEST_ASSET_CONNECTIVITY:
             result = self._test_connectivity(param)
-        elif action == ACTION_ID_CREATE_TICKET:
+        elif action == consts.ACTION_ID_CREATE_TICKET:
             result = self._create_ticket(param)
-        elif action == ACTION_ID_UPDATE_TICKET:
+        elif action == consts.ACTION_ID_UPDATE_TICKET:
             result = self._update_ticket(param)
-        elif action == ACTION_ID_GET_TICKET:
+        elif action == consts.ACTION_ID_GET_TICKET:
             result = self._get_ticket(param)
-        elif action == ACTION_ID_RUN_QUERY:
+        elif action == consts.ACTION_ID_RUN_QUERY:
             result = self._run_query(param)
 
         return result
