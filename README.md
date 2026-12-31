@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 3.0.0 <br>
 Product Vendor: HPE <br>
 Product Name: ArcSight ESM <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app implements creating and updating cases on ArcSight
 
