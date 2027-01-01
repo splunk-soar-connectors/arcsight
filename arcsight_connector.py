@@ -28,7 +28,7 @@ def _validate_range(input_range, action_result):
 
     try:
         mini, maxi = (int(x) for x in input_range.split("-"))
-    except:
+    except BaseException:
         return action_result.set_status(
             phantom.APP_ERROR,
             "Unable to parse the range. Please specify the range as min_offset-max_offset",
@@ -111,7 +111,7 @@ def _parse_error(response):
         soup = BeautifulSoup(response.text, "html.parser")
         pres = soup.findAll("pre")
         error_text = "\r\n".join([str(x) for x in pres])
-    except:
+    except BaseException:
         error_text = "Cannot parse error details"
 
     # Try to parse description
@@ -121,14 +121,14 @@ def _parse_error(response):
             if description_tag and description_tag[0].text == "description":
                 description = paragraph.find_all("u")[0].text
                 break
-    except:
+    except BaseException:
         pass
 
     # Try to parse some more
     try:
         if pres:
             error_text = str(pres[0]).split("\n")[0].replace("<pre>", "")
-    except:
+    except BaseException:
         pass
 
     if error_text and description:
@@ -148,7 +148,7 @@ def _parse_error(response):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         if not error_text:
@@ -195,7 +195,7 @@ class ArcsightConnector(BaseConnector):
                 elif len(e.args) == 1:
                     error_code = consts.ERR_CODE_MSG
                     error_msg = e.args[0]
-        except:
+        except BaseException:
             pass
 
         try:
@@ -203,7 +203,7 @@ class ArcsightConnector(BaseConnector):
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
-        except:
+        except BaseException:
             self.debug_print(consts.PARSE_ERR_MSG)
             error_text = consts.PARSE_ERR_MSG
 
@@ -410,7 +410,7 @@ class ArcsightConnector(BaseConnector):
 
         try:
             events_details = resp.get("sev.getSecurityEventsResponse", {}).get("sev.return", {})
-        except:
+        except BaseException:
             events_details = {}
 
         return phantom.APP_SUCCESS, events_details
@@ -430,7 +430,7 @@ class ArcsightConnector(BaseConnector):
         self.debug_print(resp)
         try:
             case_details = resp.get("cas.getResourceByIdResponse", {}).get("cas.return", {})
-        except:
+        except BaseException:
             case_details = {}
 
         return phantom.APP_SUCCESS, case_details
@@ -451,7 +451,7 @@ class ArcsightConnector(BaseConnector):
 
         try:
             case_ids = resp.get("cas.findAllIdsResponse", {}).get("cas.return", [])
-        except:
+        except BaseException:
             case_ids = []
 
         if not isinstance(case_ids, (list, tuple)):
@@ -679,7 +679,7 @@ class ArcsightConnector(BaseConnector):
 
         try:
             group_details = resp.get("gro.getGroupByURIResponse", {}).get("gro.return", {})
-        except:
+        except BaseException:
             group_details = {}
 
         return phantom.APP_SUCCESS, group_details
@@ -706,7 +706,7 @@ class ArcsightConnector(BaseConnector):
 
         try:
             case_id = resp.get("gro.getChildIDByChildNameOrAliasResponse", {}).get("gro.return", {})
-        except:
+        except BaseException:
             # If the case is not present, the response ....Response is not a dict
             case_id = None
 
@@ -796,7 +796,7 @@ class ArcsightConnector(BaseConnector):
 
         try:
             case_details = resp.get("cas.insertResourceResponse", {}).get("cas.return", {})
-        except:
+        except BaseException:
             case_details = {}
 
         case_id = case_details.get("resourceid")
@@ -856,7 +856,7 @@ class ArcsightConnector(BaseConnector):
 
         try:
             case_details = resp.get("cas.updateResponse", {}).get("cas.return", {})
-        except:
+        except BaseException:
             case_details = {}
 
         action_result.add_data(case_details)
@@ -935,7 +935,7 @@ class ArcsightConnector(BaseConnector):
 
         try:
             search_result = resp.get("mss.searchResponse", {}).get("mss.return", {})
-        except:
+        except BaseException:
             search_result = {}
 
         search_hits = search_result.get("searchHits", [])
