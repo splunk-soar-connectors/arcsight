@@ -1,4 +1,4 @@
-# File: arcsight_connector.py
+# This source file is arcsight_connector.py.
 # Copyright (c) 2017-2026 Splunk Inc.
 #
 # Licensed under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0.txt)
@@ -382,7 +382,6 @@ class ArcsightConnector(BaseConnector):
 
         endpoint = f"{consts.ARCSIGHT_SECURITYEVENTSERVICE_ENDPOINT}/getSecurityEvents"
 
-        # params = {'authToken': self._auth_token, 'ids': event_id, 'startMillis': '-1', 'endMillis': '-1'}
         request_data = {
             "sev.getSecurityEvents": {
                 "sev.authToken": self._auth_token,
